@@ -1,0 +1,4 @@
+# Core module (deadband.py) needs NOTHING beyond the standard library.
+# These are only for regenerating the backtest chart:
+matplotlib>=3.5
+numpy>=1.21
