@@ -100,6 +100,23 @@ pip install -r requirements.txt   # only needed to regenerate the chart
 > The trading bot that uses this smoothness core lives in a separate
 > repository — this repo is just the engine.
 
+## Tests & metrics
+
+```bash
+python -m unittest discover -s tests -v      # 15 tests, pure stdlib
+```
+
+Tests cover the gate (hysteresis, edges, `band=0`, errors), `soft_position`
+and `adaptive_band`. The gate also tracks execution quality — read it any
+time via `gate.stats`:
+
+```python
+gate.stats  # {'updates': 16, 'flips': 2, 'in_zone_fraction': 0.56, 'avg_hold': 5.5}
+```
+
+`flips` is the whipsaw count, `in_zone_fraction` how often the signal sat in
+the dead zone, `avg_hold` the mean run length between flips.
+
 ## Disclaimer
 
 Educational execution / risk-management tool. **Not financial advice.**

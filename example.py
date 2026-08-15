@@ -29,6 +29,7 @@ for x in signal:
 print(f"hard threshold : {hard_trades} trades")
 print(f"SmoothGuard     : {soft_trades} trades  "
       f"({(1 - soft_trades / hard_trades) * 100:.0f}% fewer)")
+print(f"gate stats      : {gate.stats}")
 
 # Smooth position sizing instead of on/off:
 print("\nsoft position sizing (0..1) for the same signal:")

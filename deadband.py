@@ -45,17 +45,52 @@ class DeadbandGate:
             raise ValueError("band must be >= 0")
         self.band = float(band)
         self.state = int(start)
+        # execution-quality counters (cheap; always on)
+        self._updates = 0
+        self._in_zone = 0
+        self._flips = 0
+        self._run = 0
+        self._runs = []
 
     def update(self, signal: float) -> int:
         """Advance the gate with a new signal value; return current state (0/1)."""
+        self._updates += 1
+        if -self.band <= signal <= self.band:
+            self._in_zone += 1
+        prev = self.state
         if self.state == 0 and signal > self.band:
             self.state = 1
         elif self.state == 1 and signal < -self.band:
             self.state = 0
+        if self.state != prev:
+            self._flips += 1
+            self._runs.append(self._run)
+            self._run = 1
+        else:
+            self._run += 1
         return self.state
 
     def reset(self, start: int = 0) -> None:
+        """Reset the state only; accumulated stats are kept."""
         self.state = int(start)
+
+    @property
+    def stats(self) -> dict:
+        """Execution-quality metrics accumulated over update() calls.
+
+        flips            — number of state changes (the whipsaw count)
+        updates          — total signals processed
+        in_zone_fraction — share of signals that landed inside the dead zone
+        avg_hold         — mean length (in updates) of a held run (approx.)
+        """
+        avg_hold = (sum(self._runs) / len(self._runs)) if self._runs else 0.0
+        return {
+            "updates": self._updates,
+            "flips": self._flips,
+            "in_zone_fraction": round(self._in_zone / self._updates, 4)
+                                if self._updates else 0.0,
+            "avg_hold": round(avg_hold, 2),
+        }
 
 
 def soft_position(signal: float, temperature: float) -> float:
